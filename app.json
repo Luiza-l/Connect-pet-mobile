@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "ConnectPet",
+    "slug": "connect-pet-mobile",
+    "scheme": "connectpet",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icone-app.png",
+    "plugins": [
+      ["expo-image-picker", {
+        "photosPermission": "Permita que o ConnectPet use as fotos que você escolher para um anúncio de adoção.",
+        "cameraPermission": false,
+        "microphonePermission": false
+      }]
+    ],
+    "ios": { "supportsTablet": true },
+    "web": { "favicon": "./assets/marca.png" }
+  }
+}
