@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
-import { Aviso, Campo } from '../auth/telas';
+import { Aviso } from '../auth/telas';
 import { FormularioAdocao, MinhasAdocoes } from '../adocao';
 import { filtrosIniciais, listarPets, type Filtros, type Pet } from '../catalogo';
 import { listarFavoritos, obterPerfil, salvarFavorito, TelaPerfil } from '../conta';
 import { useConsulta } from '../consulta';
-import { Botao, CardPet, Icone, Texto, Titulo, usarTema } from '../interface';
+import { Botao, CardPet, Titulo } from '../interface';
+import { CapaInicio, GuiaInicio, HistoriaPet } from '../inicio';
 import { TelaMatch } from '../match';
 import { abrirConversa, CaixaConversas, TelaChat, type Chat } from '../mensagens';
 import DetalhePet from '../DetalhePet';
-import { EstadoConsulta, Explorar, GrupoOpcoes, ListaPets, TelaSobreposta } from '../telas';
+import { EstadoConsulta, Explorar, ListaPets, TelaSobreposta } from '../telas';
 import type { Perfil } from './Raiz';
 import { ConteudoAba, EstruturaAbas } from './EstruturaAbas';
 
@@ -18,13 +19,11 @@ const abas = [
   ['Minhas adoções', 'clipboard-text-outline'], ['Perfil', 'account-circle-outline'],
 ] as const;
 type Aba = typeof abas[number][0];
-const recentes = () => listarPets(filtrosIniciais, 0, 4, true);
+const ultimoDisponivel = () => listarPets(filtrosIniciais, 0, 1, true);
 
 export default function AreaAdotante({ conta }: { conta: Perfil }) {
-  const tema = usarTema();
   const [aba, definirAba] = useState<Aba>('Início');
   const [filtros, definirFiltros] = useState<Filtros>(filtrosIniciais);
-  const [busca, definirBusca] = useState('');
   const [detalhe, definirDetalhe] = useState<Pet>();
   const [adocao, definirAdocao] = useState<Pet>();
   const [enviandoAdocao, informarEnvio] = useState(false);
@@ -34,7 +33,8 @@ export default function AreaAdotante({ conta }: { conta: Perfil }) {
   const [aviso, definirAviso] = useState('');
   const [revisao, revisarCandidaturas] = useState(0);
   const perfil = useConsulta(useCallback(() => obterPerfil(conta.id), [conta.id]));
-  const vitrine = useConsulta(recentes);
+  const vitrine = useConsulta(ultimoDisponivel);
+  const destaque = vitrine.dados?.[0];
   const favoritos = useConsulta(useCallback(() => listarFavoritos(conta.id), [conta.id]));
   const atualizandoFavorito = useRef(false);
 
@@ -46,10 +46,6 @@ export default function AreaAdotante({ conta }: { conta: Perfil }) {
     Keyboard.dismiss();
     definirAviso('');
     definirAba(destino);
-  }
-  function explorar(especie: Filtros['especie'] = '') {
-    definirFiltros({ ...filtrosIniciais, nome: busca, especie });
-    ir('Explorar');
   }
   function abrirDetalhe(pet: Pet) {
     Keyboard.dismiss();
@@ -106,36 +102,24 @@ export default function AreaAdotante({ conta }: { conta: Perfil }) {
         ? <TelaMatch perfil={perfil.dados} fechar={() => abrirMatch(false)} card={card} />
         : <>
           <Titulo style={estilos.titulo}>Olá, {(perfil.dados?.name || conta.name).trim().split(/\s+/)[0]}</Titulo>
-          <Campo rotulo="Buscar animal pelo nome" value={busca} onChangeText={definirBusca} returnKeyType="search" onSubmitEditing={() => explorar()} />
-          <Botao rotulo="Buscar animais" icone="magnify" acao={() => explorar()} />
-          <GrupoOpcoes titulo="Explore por espécie" valor="" opcoes={ [['dog', 'Cães'], ['cat', 'Gatos']] as Array<[Filtros['especie'], string]> }
-            escolher={explorar} />
-          <View style={[estilos.destaque, { backgroundColor: tema.suave }]}>
-            <Icone nome="paw" cor={tema.primario} tamanho={28} />
-            <Titulo>Adoção responsável</Titulo>
-            <Texto>Encontre um animal que combine com seu lar e com sua rotina.</Texto>
-            <Botao rotulo="Encontrar recomendações" icone="star-four-points-outline" acao={() => abrirMatch(true)} />
-          </View>
-          <View style={estilos.atalhos}>
-            <Botao rotulo="Favoritos" secundario acao={() => ir('Favoritos')} />
-            <Botao rotulo="Minhas adoções" secundario acao={() => ir('Minhas adoções')} />
-          </View>
-          <Titulo>Recém-chegados</Titulo>
-          <EstadoConsulta {...vitrine} vazio={vitrine.dados?.length === 0 ? 'Nenhum animal disponível no momento.' : undefined} />
-          <ListaPets pets={vitrine.dados || []} card={card} />
+          <CapaInicio rotulo="Fazer o match" acao={() => abrirMatch(true)} />
+          <Titulo>Chegou por aqui</Titulo>
+          <EstadoConsulta {...vitrine} vazio={vitrine.dados?.length === 0 ? 'Os próximos pets disponíveis vão aparecer aqui.' : undefined} />
+          {destaque && <HistoriaPet pet={destaque} abrir={() => abrirDetalhe(destaque)} />}
+          <GuiaInicio />
         </>)}
       {aba === 'Favoritos' && <>
         <Titulo style={estilos.titulo}>Favoritos</Titulo>
         <EstadoConsulta {...favoritos} ocupado={favoritos.ocupado && !favoritos.dados}
           vazio={favoritos.dados?.length === 0 ? 'Toque no coração de um anúncio para salvá-lo aqui.' : undefined} />
         <ListaPets pets={favoritos.dados || []} card={card} />
-        <Botao rotulo="Explorar animais" secundario acao={() => explorar()} />
+        <Botao rotulo="Explorar animais" secundario acao={() => ir('Explorar')} />
       </>}
       {aba === 'Minhas adoções' && <MinhasAdocoes versao={revisao} abrirChat={item => definirChat({
         id: item.id, tipo: 'candidatura', titulo: item.pets?.name || item.pet_name || 'Candidatura',
         responsavel: item.guardian_name || item.pets?.guardian_name,
       })} />}
-      {aba === 'Perfil' && <TelaPerfil id={conta.id} aoSalvar={() => void perfil.atualizar()} abrirConversas={() => abrirCaixa(true)} />}
+      {aba === 'Perfil' && <TelaPerfil conta={conta} perfil={perfil} abrirConversas={() => abrirCaixa(true)} />}
     </ConteudoAba>}
     {(detalhe || adocao || caixa || chat) && <TelaSobreposta fechar={fecharTela}>
       {detalhe && <DetalhePet key={detalhe.id} pet={detalhe} fechar={fecharTela}
@@ -152,6 +136,4 @@ export default function AreaAdotante({ conta }: { conta: Perfil }) {
 const estilos = StyleSheet.create({
   aviso: { paddingHorizontal: 16, width: '100%', maxWidth: 550, alignSelf: 'center' },
   titulo: { fontSize: 34, lineHeight: 43 },
-  destaque: { padding: 17, gap: 9, borderRadius: 20 },
-  atalhos: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

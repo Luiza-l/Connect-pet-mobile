@@ -19,13 +19,15 @@ No Expo Snack, selecione o SDK 57 e use `App.tsx` como entrada. Importe `src/` e
 
 | Aba | O que oferece |
 | --- | --- |
-| Início | Busca, atalhos, animais recentes e o questionário do Smart Match. |
+| Início | Smart Match, destaque do pet recém-chegado e guia de preparação para a adoção. |
 | Explorar | Catálogo paginado, filtros combinados e detalhes com galeria, responsável, favoritos e compartilhamento. |
 | Favoritos | Lista de animais salvos na conta. |
 | Minhas adoções | Acompanhamento do dossiê e mensagens da candidatura. |
-| Perfil | Edição de dados, preferências e acesso à caixa de conversas sobre anúncios. |
+| Perfil | Edição de dados e preferências de adoção, conversas e configurações do aparelho. |
 
 O Smart Match usa o cálculo determinístico do web. A contextualização opcional chama a Edge Function existente `analisar-compatibilidade`.
+
+Em **Perfil → Configurações**, adotantes e guardiões podem seguir o tema do sistema, escolher o tema claro ou escuro e economizar dados ocultando as fotos nas listas. As preferências ficam salvas no aparelho.
 
 ## Painel de doadores e ONGs
 

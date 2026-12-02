@@ -11,9 +11,16 @@ import PainelGuardiao from './src/guardiao/PainelGuardiao';
 import AreaAdotante from './src/navigation/AreaAdotante';
 import Raiz from './src/navigation/Raiz';
 import { temas } from './src/tema';
+import { PreferenciasAparelho, usarPreferencias } from './src/preferencias';
 
 export default function App() {
-  const escuro = useColorScheme() === 'dark';
+  return <PreferenciasAparelho><Aplicativo /></PreferenciasAparelho>;
+}
+
+function Aplicativo() {
+  const { dados, carregado } = usarPreferencias();
+  const sistema = useColorScheme();
+  const escuro = dados.aparencia === 'sistema' ? sistema === 'dark' : dados.aparencia === 'escuro';
   const tema = escuro ? temas.escuro : temas.claro;
   const [carregouFonte, erroFonte] = useFonts({
     PlayfairDisplay_700Bold, PlusJakartaSans_500Medium, PlusJakartaSans_700Bold, ...MaterialCommunityIcons.font,
@@ -21,7 +28,7 @@ export default function App() {
   return <SafeAreaProvider>
     <ContextoTema.Provider value={tema}>
       <StatusBar style={escuro ? 'light' : 'dark'} />
-      {carregouFonte || erroFonte
+      {carregado && (carregouFonte || erroFonte)
         ? <Raiz>{perfil => perfil.role === 'guardian'
           ? <PainelGuardiao key={perfil.id} conta={perfil} />
           : <AreaAdotante key={perfil.id} conta={perfil} />}</Raiz>

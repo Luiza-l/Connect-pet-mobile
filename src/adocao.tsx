@@ -45,7 +45,7 @@ export function MinhasAdocoes({ versao, abrirChat }: { versao: number; abrirChat
     {lista.dados?.map(item => <View key={item.id} style={{ borderRadius: 18, borderWidth: 1, borderColor: tema.borda,
       backgroundColor: tema.superficie, padding: 13, gap: 8 }}>
       <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-        <FotoPet foto={item.pets?.photos?.[0] || item.pet_photo} style={{ width: 72, height: 68, borderRadius: 12 }} />
+        <FotoPet emLista foto={item.pets?.photos?.[0] || item.pet_photo} style={{ width: 72, height: 68, borderRadius: 12 }} />
         <View style={{ flex: 1, gap: 4 }}>
           <Texto tipo="enfase">{item.pets?.name || item.pet_name || 'Animal da candidatura'}</Texto>
           <Texto>{item.guardian_name || item.pets?.guardian_name}</Texto>

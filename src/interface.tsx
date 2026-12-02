@@ -6,16 +6,18 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { especies, estados, portes, urlFoto, type Pet } from './catalogo';
 import { fontes, temas } from './tema';
+import { usarPreferencias } from './preferencias';
 
 export const ContextoTema = createContext(temas.claro);
 export const usarTema = () => useContext(ContextoTema);
 export type NomeIcone = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
-export function FotoPet({ foto, style }: { foto?: string | null; style?: ComponentProps<typeof Image>['style'] }) {
+export function FotoPet({ foto, style, emLista = false }: { foto?: string | null; style?: ComponentProps<typeof Image>['style']; emLista?: boolean }) {
   const tema = usarTema();
+  const { dados } = usarPreferencias();
   const url = urlFoto(foto);
   const [falhou, definirFalha] = useState<string>();
-  if (url && falhou !== url) return <Image source={{ uri: url }} style={style} resizeMode="cover" accessible={false} onError={() => definirFalha(url)} />;
+  if (url && falhou !== url && !(emLista && dados.economizarDados)) return <Image source={{ uri: url }} style={style} resizeMode="cover" accessible={false} onError={() => definirFalha(url)} />;
   return <View style={[style, { backgroundColor: tema.trilho, justifyContent: 'center', alignItems: 'center' }]}>
     <Icone nome="paw" cor={tema.secundario} />
   </View>;
@@ -82,6 +84,7 @@ export function Opcao({ rotulo, ativa, acao, icone }: { rotulo: string; ativa: b
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={rotulo}
       accessibilityState={{ selected: ativa }}
       onPress={acao}
       style={({ pressed }) => [
@@ -126,7 +129,7 @@ export function CardPet({
         style={({ pressed }) => [compacto && estilos.preencher, { opacity: pressed ? 0.86 : 1 }]}
       >
         <View>
-          <FotoPet foto={pet.photos?.[0]} style={[estilos.fotoCard, compacto && estilos.fotoCompacta]} />
+          <FotoPet emLista foto={pet.photos?.[0]} style={[estilos.fotoCard, compacto && estilos.fotoCompacta]} />
           {compacto && <View style={estilos.seloCard}><SeloSituacao status={pet.status} /></View>}
         </View>
         <View style={[estilos.corpoCard, compacto && estilos.preencher]}>
@@ -174,7 +177,7 @@ export function Folha({ titulo, fechar, children }: { titulo: string; fechar: ()
             <Titulo style={estilos.flexivel}>{titulo}</Titulo>
             <BotaoIcone icone="close" rotulo="Fechar" acao={fechar} fundo={tema.trilho} />
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={estilos.conteudoFolha}>
+          <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={estilos.conteudoFolha}>
             {children}
           </ScrollView>
         </View>
